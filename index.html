@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Birthday Salon Gift — Choose Your Service</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #f6f6f8; color: #111; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px; }
+    .card { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 14px; color: #444; }
+    .grid { display: grid; gap: 10px; margin: 14px 0; }
+    label { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid #e6e6ee; border-radius: 14px; cursor: pointer; }
+    label:hover { border-color:#cfcfe6; background:#fafafe; }
+    input[type="radio"] { margin-top: 4px; }
+    .service { font-weight: 600; }
+    .meta { color:#555; font-size: 13px; margin-top: 2px; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    input[type="text"], textarea { width: 100%; padding: 12px; border:1px solid #e6e6ee; border-radius: 12px; font-size: 14px; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { padding: 12px 14px; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .primary { background:#111; color:#fff; }
+    .ghost { background:#efeff6; color:#111; }
+    .small { font-size: 12px; color: #666; margin-top: 10px; }
+    .pill { display:inline-block; padding: 6px 10px; border-radius: 999px; background:#efeff6; font-size: 12px; color:#222; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="pill">🎁 Birthday Salon Gift</span>
+      <h1>Choose your birthday treat 💖</h1>
+      <p>Select one service (or pick “Surprise me”), add any notes, then tap “Send my choice”.</p>
+
+      <form id="giftForm">
+        <div class="grid">
+          <label>
+            <input type="radio" name="service" value="Blowdry / Styling" required>
+            <div>
+              <div class="service">Blowdry / Styling</div>
+              <div class="meta">Classic blowout, curls, or sleek</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Haircut (Women)">
+            <div>
+              <div class="service">Haircut</div>
+              <div class="meta">Trim or full cut</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Hair Color / Roots / Toner">
+            <div>
+              <div class="service">Hair Color / Roots / Toner</div>
+              <div class="meta">Refresh, roots, gloss, toner</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Manicure + Pedicure">
+            <div>
+              <div class="service">Manicure + Pedicure</div>
+              <div class="meta">Regular or gel</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Facial">
+            <div>
+              <div class="service">Facial</div>
+              <div class="meta">Hydrating / deep clean / glow</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Massage">
+            <div>
+              <div class="service">Massage</div>
+              <div class="meta">Relaxation / deep tissue</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Brows / Lashes">
+            <div>
+              <div class="service">Brows / Lashes</div>
+              <div class="meta">Threading, tint, lash lift</div>
+            </div>
+          </label>
+
+          <label>
+            <input type="radio" name="service" value="Surprise me (pick what’s best)">
+            <div>
+              <div class="service">Surprise me ✨</div>
+              <div class="meta">You decide based on what you feel like</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="row">
+          <div style="flex:1; min-width: 220px;">
+            <input id="name" type="text" placeholder="Your name (optional)">
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <textarea id="notes" placeholder="Any notes? (preferred date/time, allergies, hair goals, etc.)"></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" class="primary">Send my choice</button>
+          <button type="button" id="copyBtn" class="ghost">Copy message</button>
+        </div>
+
+        <div class="small">
+          This will open WhatsApp (or your email app) with a pre-filled message to send.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Set where the choice should be sent:
+    // Option 1: WhatsApp number in international format, no plus, no spaces. Example UAE: 9715XXXXXXXX
+    const WHATSAPP_TO = ""; // <-- put YOUR number here (or leave blank to just copy)
+
+    // Option 2: Email address (fallback)
+    const EMAIL_TO = ""; // <-- put YOUR email here
+
+    function getSelectedService() {
+      const picked = document.querySelector('input[name="service"]:checked');
+      return picked ? picked.value : "";
+    }
+
+    function buildMessage() {
+      const service = getSelectedService();
+      const name = document.getElementById("name").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+
+      const lines = [];
+      lines.push("🎁 Birthday Salon Gift — My Choice");
+      lines.push("");
+      lines.push("Service: " + service);
+      if (name) lines.push("Name: " + name);
+      if (notes) {
+        lines.push("");
+        lines.push("Notes:");
+        lines.push(notes);
+      }
+      lines.push("");
+      lines.push("💖 Thank you!");
+      return lines.join("\n");
+    }
+
+    function openWhatsApp(message) {
+      const url = "https://wa.me/" + encodeURIComponent(WHATSAPP_TO) + "?text=" + encodeURIComponent(message);
+      window.open(url, "_blank");
+    }
+
+    function openEmail(message) {
+      const subject = "Birthday Salon Gift — Service Choice";
+      const url = "mailto:" + encodeURIComponent(EMAIL_TO) +
+                  "?subject=" + encodeURIComponent(subject) +
+                  "&body=" + encodeURIComponent(message);
+      window.location.href = url;
+    }
+
+    document.getElementById("giftForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = buildMessage();
+
+      if (WHATSAPP_TO) {
+        openWhatsApp(message);
+      } else if (EMAIL_TO) {
+        openEmail(message);
+      } else {
+        navigator.clipboard.writeText(message);
+        alert("Copied! Now paste it into WhatsApp or iMessage to send.");
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const message = buildMessage();
+      await navigator.clipboard.writeText(message);
+      alert("Copied!");
+    });
+  </script>
+</body>
+</html>
